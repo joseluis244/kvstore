@@ -1,10 +1,17 @@
 package kvstore
 
-import badger "github.com/dgraph-io/badger/v4"
+import (
+	"os"
+
+	badger "github.com/dgraph-io/badger/v4"
+)
 
 var KvStore *badger.DB = nil
 
 func Open(path string) error {
+	if _, err := os.Stat(path); os.IsNotExist(err) {
+		os.Mkdir(path, 0755)
+	}
 	var err error
 	KvStore, err = badger.Open(badger.DefaultOptions(path))
 	if err != nil {
